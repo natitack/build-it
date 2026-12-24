@@ -65,9 +65,14 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
 // Generate static params for better performance
 export async function generateStaticParams() {
-  const posts = await api.posts.browse({ limit: 'all' });
-  
-  return posts.map((post) => ({
-    slug: post.slug,
-  }));
+  try {
+    const posts = await api.posts.browse({ limit: 'all' });
+
+    return posts.map((post) => ({
+      slug: post.slug,
+    }));
+  } catch (error) {
+    console.warn('Ghost is unavailable, skipping blog posts:', error.message);
+    return [];
+  }
 }

@@ -4,10 +4,15 @@ import { Card, CardActionArea, CardContent, Typography } from "@mui/material";
 import Nav from '../components/Nav';
 
 export default async function BlogPage() {
-  const posts = await api.posts.browse({
-    limit: 'all',
-    include: 'tags,authors'
-  });
+  let posts = [];
+  try {
+    posts = await api.posts.browse({
+      limit: 'all',
+      include: 'tags,authors'
+    });
+  } catch (error) {
+    console.warn('Ghost is unavailable, showing an empty blog:', error.message);
+  }
 
   return (
     <>
@@ -28,6 +33,11 @@ export default async function BlogPage() {
           fontWeight: 600,
           letterSpacing: '0.01em',
         }}>Blog Posts</h1>
+        {posts.length === 0 && (
+          <Typography align="center" color="text.secondary">
+            No blog posts yet.
+          </Typography>
+        )}
         {posts.map(post => (
           <Card key={post.id} sx={{ marginBottom: 2 }}>
             <CardActionArea
