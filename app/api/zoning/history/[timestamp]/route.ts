@@ -5,12 +5,12 @@ import { auth0 } from "@/lib/auth0";
 
 export async function GET(
     _request: NextRequest,
-    { params }: { params: { timestamp: string } }
+    { params }: { params: Promise<{ timestamp: string }> }
 ) {
     try {
         const { user } = await auth0.getSession();
         const userId = user.sub;
-        const timestamp: number = parseInt(params.timestamp);
+        const timestamp: number = parseInt((await params).timestamp);
 
         if (!timestamp) {
             return Response.json({error: "No timestamp in request"})

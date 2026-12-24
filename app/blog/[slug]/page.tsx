@@ -2,8 +2,8 @@ import { notFound } from 'next/navigation';
 import api from '../../api/ghost';
 import Nav from '../../components/Nav';
 
-export async function generateMetadata({ params }) {
-  const { slug } = params;
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   
   try {
     const post = await api.posts.read({ slug });
@@ -18,8 +18,8 @@ export async function generateMetadata({ params }) {
   }
 }
 
-export default async function PostPage({ params }) {
-  const { slug } = params;
+export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   
   try {
     const post = await api.posts.read({ slug }, {
