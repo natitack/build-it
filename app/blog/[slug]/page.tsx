@@ -2,8 +2,8 @@ import { notFound } from 'next/navigation';
 import api from '../../api/ghost';
 import Nav from '../../components/Nav';
 
-export async function generateMetadata({ params }) {
-  const { slug } = params;
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   
   try {
     const post = await api.posts.read({ slug });
@@ -18,8 +18,8 @@ export async function generateMetadata({ params }) {
   }
 }
 
-export default async function PostPage({ params }) {
-  const { slug } = params;
+export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   
   try {
     const post = await api.posts.read({ slug }, {
@@ -65,9 +65,14 @@ export default async function PostPage({ params }) {
 
 // Generate static params for better performance
 export async function generateStaticParams() {
-  const posts = await api.posts.browse({ limit: 'all' });
-  
-  return posts.map((post) => ({
-    slug: post.slug,
-  }));
+  try {
+    const posts = await api.posts.browse({ limit: 'all' });
+
+    return posts.map((post) => ({
+      slug: post.slug,
+    }));
+  } catch (error) {
+    console.warn('Ghost is unavailable, skipping blog posts:', error.message);
+    return [];
+  }
 }
